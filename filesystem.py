@@ -1,5 +1,7 @@
 """In-memory file system (Member 1: core tree and basic commands)."""
 
+from paths import normalize
+
 
 class Node:
     """One file or directory in the tree."""
@@ -18,3 +20,31 @@ class FileSystem:
     def __init__(self):
         self.root = Node("/", True)
         self.cwd = "/"
+
+    def resolve(self, path):
+        """Return the Node at path, or raise an error."""
+        if not path:
+            raise ValueError("path cannot be empty")
+        node = self.root
+        for part in normalize(self.cwd, path).split("/"):
+            if part == "":
+                continue
+            if not node.is_dir:
+                raise NotADirectoryError(f"not a directory: {path}")
+            if part not in node.children:
+                raise FileNotFoundError(f"no such file or directory: {path}")
+            node = node.children[part]
+        return node
+
+    def resolve_parent(self, path):
+        """Return (parent directory Node, final name). The name may not exist yet."""
+        if not path:
+            raise ValueError("path cannot be empty")
+        full = normalize(self.cwd, path)
+        if full == "/":
+            raise ValueError("operation not allowed on the root directory")
+        parent_path, name = full.rsplit("/", 1)
+        parent = self.resolve(parent_path or "/")
+        if not parent.is_dir:
+            raise NotADirectoryError(f"not a directory: {parent_path}")
+        return parent, name
