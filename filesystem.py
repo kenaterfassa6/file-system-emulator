@@ -6,10 +6,9 @@ from paths import normalize
 class Node:
     """One file or directory in the tree."""
 
-    def __init__(self, name, is_dir, parent=None):
+    def __init__(self, name, is_dir):
         self.name = name
         self.is_dir = is_dir
-        self.parent = parent
         self.children = {}   # name -> Node (used by directories)
         self.content = ""    # text (used by files)
 
@@ -54,13 +53,13 @@ class FileSystem:
         parent, name = self.resolve_parent(path)
         if name in parent.children:
             raise FileExistsError(f"already exists: {path}")
-        parent.children[name] = Node(name, True, parent)
+        parent.children[name] = Node(name, True)
 
     def touch(self, path):
         """Create an empty file. An existing entry is left unchanged."""
         parent, name = self.resolve_parent(path)
         if name not in parent.children:
-            parent.children[name] = Node(name, False, parent)
+            parent.children[name] = Node(name, False)
 
     def write(self, path, content):
         """Replace a file's content, creating the file if needed."""
@@ -69,7 +68,7 @@ class FileSystem:
         if node is not None and node.is_dir:
             raise IsADirectoryError(f"is a directory: {path}")
         if node is None:
-            node = Node(name, False, parent)
+            node = Node(name, False)
             parent.children[name] = node
         node.content = content
 

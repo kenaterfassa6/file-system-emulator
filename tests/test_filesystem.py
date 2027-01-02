@@ -17,10 +17,6 @@ class TestFileSystem(unittest.TestCase):
         self.fs.mkdir("/docs/sub")
         self.assertEqual(self.fs.ls("docs"), ["a.txt", "sub"])
 
-    def test_parent_links(self):
-        node = self.fs.resolve("docs/a.txt")
-        self.assertIs(node.parent, self.fs.resolve("docs"))
-
     def test_resolve_parent(self):
         parent, name = self.fs.resolve_parent("docs/new.txt")
         self.assertIs(parent, self.fs.resolve("docs"))
