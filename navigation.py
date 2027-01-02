@@ -33,3 +33,27 @@ def rm(fs, path):
         raise ValueError("Cannot remove current directory")
 
     del parent.children[name]
+
+def mv(fs, source, destination):
+    src = normalize(fs.cwd, source)
+    dst = normalize(fs.cwd, destination)
+
+    old_parent, old_name = fs.resolve_parent(src)
+    node = fs.resolve(src)
+
+    if node.is_dir and within(dst, src):
+        raise ValueError("Cannot move directory into itself")
+
+    new_parent, new_name = fs.resolve_parent(dst)
+
+    if new_name in new_parent.children:
+        raise FileExistsError("Destination already exists")
+
+    del old_parent.children[old_name]
+    new_parent.children[new_name] = node
+
+    node.name = new_name
+
+    if within(fs.cwd, src):
+        fs.cwd = dst + fs.cwd[len(src):]
+
