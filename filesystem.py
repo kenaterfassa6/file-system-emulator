@@ -61,3 +61,28 @@ class FileSystem:
         parent, name = self.resolve_parent(path)
         if name not in parent.children:
             parent.children[name] = Node(name, False, parent)
+
+    def write(self, path, content):
+        """Replace a file's content, creating the file if needed."""
+        parent, name = self.resolve_parent(path)
+        node = parent.children.get(name)
+        if node is not None and node.is_dir:
+            raise IsADirectoryError(f"is a directory: {path}")
+        if node is None:
+            node = Node(name, False, parent)
+            parent.children[name] = node
+        node.content = content
+
+    def cat(self, path):
+        """Return a file's content."""
+        node = self.resolve(path)
+        if node.is_dir:
+            raise IsADirectoryError(f"is a directory: {path}")
+        return node.content
+
+    def ls(self, path="."):
+        """Return sorted names in a directory, or just the name of a file."""
+        node = self.resolve(path)
+        if not node.is_dir:
+            return [node.name]
+        return sorted(node.children)
