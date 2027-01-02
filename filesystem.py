@@ -48,3 +48,16 @@ class FileSystem:
         if not parent.is_dir:
             raise NotADirectoryError(f"not a directory: {parent_path}")
         return parent, name
+
+    def mkdir(self, path):
+        """Create one directory. The parent must already exist."""
+        parent, name = self.resolve_parent(path)
+        if name in parent.children:
+            raise FileExistsError(f"already exists: {path}")
+        parent.children[name] = Node(name, True, parent)
+
+    def touch(self, path):
+        """Create an empty file. An existing entry is left unchanged."""
+        parent, name = self.resolve_parent(path)
+        if name not in parent.children:
+            parent.children[name] = Node(name, False, parent)
